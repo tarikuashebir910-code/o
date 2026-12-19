@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ታሬ ቢንጎ</title>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1d1d1b;--mute:#6b6b66;--line:#d9d5cb;--acc:#0b7a4b;--mark:#e0a100;--mi:#1d1d1b;--hd:#0b7a4b;--ai:#1e40af;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15170f;--card:#20231a;--ink:#f1efe6;--mute:#a4a395;--line:#3a3d2f;--acc:#3ccf8e;--mark:#f2b61c;--hd:#0f5c3a;--ai:#60a5fa}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Ethiopic","Nyala","Abyssinica SIL",system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:12px}
+h1{font-size:1.35rem;margin:2px 0 10px;text-align:center;color:var(--acc)}
+button,select,input,textarea{font-family:inherit;font-size:1rem;color:var(--ink)}
+.b{padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700;cursor:pointer}
+.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.ai-btn{background:var(--ai);color:#fff;border-color:var(--ai)}
+.in{padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card);min-width:0}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.last{width:58px;height:58px;border-radius:50%;background:var(--hd);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;flex:none}
+.last small{font-size:.75rem;opacity:.85}.last span{font-size:1.5rem;line-height:1}
+.ctl{display:flex;flex-wrap:wrap;gap:6px}
+#stick{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);padding:4px 0 8px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.ctl .b{padding:6px 10px;font-size:.85rem}
+#board[hidden]{display:none}
+.ai-box{background:var(--card);border:2px solid var(--ai);border-radius:12px;padding:8px;margin-top:8px}
+.ai-res{font-size:.85rem;color:var(--ai);margin-top:4px;min-height:1.2em;font-weight:700}
+.pats{display:flex;flex-wrap:wrap;gap:6px}.pc{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 12px}
+#board{display:grid;grid-template-columns:auto repeat(15,1fr);gap:3px;background:var(--card);padding:6px;border-radius:12px;border:1px solid var(--line)}
+.bl{background:var(--hd);color:#fff;border-radius:6px;display:flex;align-items:center;justify-content:center;padding:0 6px;font-size:1rem}
+.bn{height:28px;padding:0;border:1px solid var(--line);border-radius:6px;background:var(--bg);font-size:.78rem;font-weight:700;cursor:pointer}
+.bn.on{background:var(--mark);color:var(--mi);border-color:var(--mark)}
+.bn.lt{outline:3px solid var(--acc)}
+.row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center}
+.sec{color:var(--mute);font-size:.85rem;margin:14px 0 4px}
+#cgrid{display:grid;grid-template-columns:repeat(5,34px);gap:3px;margin-top:6px}
+#cgrid button{height:34px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+#cgrid button.on{background:var(--mark)}
+.opts{display:flex;flex-direction:column;gap:8px;margin-top:10px}.opts label{display:flex;gap:8px;align-items:center}
+#wb{display:none;margin-top:10px;background:var(--acc);color:#fff;font-weight:800;border-radius:12px;padding:10px;text-align:center}
+#wb.on{display:block}
+#cards{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.card{width:var(--cw,150px);background:var(--card);border:2px solid var(--line);border-radius:10px;padding:5px;font-size:calc(var(--cw,150px)/10)}
+.card.win{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}
+.ct{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:.85em;margin-bottom:3px}
+.ct span{color:var(--mute)}.card.win .ct span{color:var(--acc);font-weight:800}
+.x{border:0;background:none;color:var(--mute);cursor:pointer;padding:0 2px;font-size:1em}
+.cg{display:grid;grid-template-columns:repeat(5,1fr);gap:2px}
+.cg i,.cg u{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:4px;font-style:normal;text-decoration:none;font-weight:700}
+.cg i{background:var(--hd);color:#fff}
+.cg u{background:var(--bg);border:1px solid var(--line)}
+.gname{font-weight:800;color:var(--acc);font-size:.95rem;margin-top:4px}.gname:empty{display:none}
+.cg u.wc{outline:2px solid var(--acc);outline-offset:-2px}
+.cg u.m{background:var(--mark);color:var(--mi);border-color:var(--mark)}
+.msg{color:var(--mute);font-size:.85rem;min-height:1.2em;margin-top:4px}
+details{margin-top:8px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+summary{cursor:pointer;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+<h1>🎯 ታሬ ቢንጎ</h1>
+<div id="stick">
+<div class="top">
+<div class="last" id="last"><small>የተጠራ</small><span>—</span></div>
+<div class="ctl">
+<button class="b" id="snd">🔊 ድምፅ</button>
+<button class="b" id="undo">↩ የመጨረሻውን ሰርዝ</button>
+<button class="b" id="newg">አዲስ ጨዋታ</button>
+<button class="b" id="tgl">▲ ሰሌዳ</button>
+</div>
+</div>
+<div id="board"></div>
+<div class="row">
+<input class="in" id="num" type="number" inputmode="numeric" min="1" max="75" placeholder="ቁጥር በመጻፍ ጥራ (1–75)" style="flex:1">
+<button class="b p" id="addn">ጥራ</button>
+</div>
+
+<!-- ፈጣን እና ብልህ AI ትእዛዝ ተቀባይ -->
+<div class="ai-box">
+<div class="row" style="margin-top:0">
+<input class="in" id="ai-in" placeholder="🤖 AI ትእዛዝ (ምሳሌ፦ 'ሁለት ተመሳሳይ ሁለት የተለየ በተፈለገበት, 'አሸናፊ  ', '5መስመር በተፈለገበት', 'አዲስ ጨዋታ')" style="flex:1">
+<button class="b ai-btn" id="ai-go">AI ፈጽም</button>
+</div>
+<div class="ai-res" id="ai-res">🤖 AI ዝግጁ ነው! ማንኛውንም ትእዛዝ ይጻፉ።</div>
+</div>
+
+<div id="gname" class="gname"></div>
+<div id="wb"></div>
+</div>
+
+<div class="sec">የጨዋታ ፕሮግራም</div>
+<select class="in" id="game" style="width:100%"></select>
+<div class="row"><button class="b" id="gprev">◀ ቀዳሚ</button><button class="b p" id="gnext" style="flex:1">ቀጣይ ጨዋታ ▶</button></div>
+<div id="own" hidden>
+<div class="sec">የጨዋታ ዓይነት (ትዕዛዝ) — ከአንድ በላይ ይምረጡ፤ አንዱ ሲሞላ ያሸንፋል</div>
+<div id="pats" class="pats"></div>
+<select class="in" id="free" style="width:100%;margin-top:6px"><option value="any">ፍሪ፦ ምንም ገደብ የለም</option><option value="touch">ፍሪን የሚነካ ቅርጽ ብቻ</option><option value="not">ፍሪን የማይነካ ቅርጽ ብቻ</option></select><div class="msg" id="pinfo"></div>
+<div id="cust" hidden><div class="msg">የሚጠቆሩትን ቦታዎች ይንኩ፦</div><div id="cgrid"></div><div class="opts"><label><input type="checkbox" id="orot"> አዙሮ ተቀበል (በ4 አቅጣጫ)</label><label><input type="checkbox" id="omir"> ገልብጦም ተቀበል (መስታወት)</label><label><input type="checkbox" id="osh"> በካርቴላው ላይ በማንኛውም ቦታ ተቀበል</label></div></div>
+</div>
+
+<div class="sec">ካርቴላዎች</div>
+<div class="row">
+<label style="flex:1;min-width:150px">መጠን <input type="range" id="size" min="80" max="400" step="10" style="width:70%;vertical-align:middle"></label>
+<input class="in" id="flt" placeholder="በቁጥር ፈልግ" style="width:120px">
+<label><input type="checkbox" id="onlyw"> አሸናፊ ብቻ</label>
+</div>
+<details>
+<summary>＋ ካርቴላ ጨምር</summary>
+<div class="row"><input class="in" id="rc" type="number" min="1" max="500" value="10" style="width:80px"><button class="b" id="addr">በዘፈቀደ ጨምር</button></div>
+<div class="sec">ካርቴላ ቁጥር በመምረጥ ጨምር (1–250 እና AfroBingo 212–221)</div>
+<div class="row"><input class="in" id="lids" placeholder="ለምሳሌ 1, 5, 212-221" style="flex:1"><button class="b p" id="addl">ጨምር</button><button class="b" id="alll">ሁሉንም</button></div>
+<div class="msg" id="lmsg"></div>
+<div class="sec">ወይም የራስዎን ካርቴላ ቁጥሮች ይለጥፉ (24 ወይም 25 ቁጥሮች፣ በረድፍ ወይም በዓምድ)</div>
+<input class="in" id="cname" placeholder="የካርቴላ ቁጥር/ስም" style="width:100%;margin-bottom:6px">
+<textarea class="in" id="ctext" rows="3" style="width:100%" placeholder="ለምሳሌ፦ 4 17 33 52 68 11 ..."></textarea>
+<div class="row"><button class="b" id="addc">ካርቴላውን ጨምር</button><button class="b" id="clrc">ሁሉንም ካርቴላ አጥፋ</button></div>
+<div class="msg" id="msg"></div>
+</details>
+<div id="cards"></div>
+</main>
+<script>
+var L=["B","I","N","G","O"],K="tare_bingo_v1";
+var S={cards:[],called:[],pat:"line",custom:[],sound:true,size:150,next:1};
+try{var sv=JSON.parse(localStorage.getItem(K));if(sv&&sv.cards)S=sv}catch(e){}
+if(!S.pats)S.pats=[S.pat||"line"];
+if(S.game===undefined)S.game=0;
+if(!S.custom||S.custom.length!=25){S.custom=[];for(var q=0;q<25;q++)S.custom.push(false)}
+var prevWin={},$=function(i){return document.getElementById(i)};
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function say(t){if(!S.sound||!window.speechSynthesis)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function sayq(t){if(!S.sound||!window.speechSynthesis)return;try{var u=new SpeechSynthesisUtterance(t);u.lang="en-US";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+function beep(){if(!S.sound)return;try{var a=new (window.AudioContext||window.webkitAudioContext)(),o=a.createOscillator(),g=a.createGain();o.connect(g);g.connect(a.destination);o.frequency.value=880;g.gain.value=.2;o.start();o.stop(a.currentTime+.35)}catch(e){}}
+function has(n){return S.called.indexOf(n)>-1}
+function M(c,r){return 1<<(r*5+c)}
+var ROW=[],COL=[],DG=[0,0],SQ=[],FULL=(1<<25)-1;
+(function(){for(var i=0;i<5;i++){var a=0,b=0;for(var j=0;j<5;j++){a|=M(j,i);b|=M(i,j)}ROW.push(a);COL.push(b);DG[0]|=M(i,i);DG[1]|=M(4-i,i)}for(var r=0;r<4;r++)for(var c=0;c<4;c++)SQ.push(M(c,r)|M(c+1,r)|M(c,r+1)|M(c+1,r+1))})();
+function choose(arr,k){var out=[];(function rec(st,cur){if(cur.length==k){out.push(cur.slice());return}for(var i=st;i<arr.length;i++){cur.push(arr[i]);rec(i+1,cur);cur.pop()}})(0,[]);return out}
+function unions(arr,k){return choose(arr,k).map(function(g){return g.reduce(function(a,b){return a|b},0)})}
+function prod(groups){var res=[0];groups.forEach(function(g){var n=[];res.forEach(function(x){g.forEach(function(y){n.push(x|y)})});res=n});return res}
+function uniq(a){var s={},o=[];a.forEach(function(x){if(!s[x]){s[x]=1;o.push(x)}});return o}
+function dil(m){var o=0;for(var r=0;r<5;r++)for(var c=0;c<5;c++)if(m>>(r*5+c)&1)for(var dr=-1;dr<=1;dr++)for(var dc=-1;dc<=1;dc++){var rr=r+dr,cc=c+dc;if(rr>=0&&rr<5&&cc>=0&&cc<5)o|=M(cc,rr)}return o}
+function apart(a,b){return(dil(a)&b)==0}
+var ALL12=ROW.concat(COL,DG),NOFREE=[ROW[0],ROW[1],ROW[3],ROW[4],COL[0],COL[1],COL[3],COL[4]];
+function maskWhere(f){var m=0;for(var r=0;r<5;r++)for(var c=0;c<5;c++)if(f(c,r))m|=M(c,r);return m}
+var RULES={
+n12:function(k){return function(){return uniq(unions(ALL12,k))}},
+nfree:function(k){return function(){return uniq(unions(NOFREE,k))}},
+cr:function(nc,nr,nd){return function(){var g=[];if(nc)g.push(unions(COL,nc));if(nr)g.push(unions(ROW,nr));if(nd)g.push(unions(DG,nd));return uniq(prod(g))}},
+same:function(k){return function(){return uniq(unions(COL,k).concat(unions(ROW,k)))}},
+diff4:function(){return uniq(prod([COL,ROW,DG,SQ]))},
+cross:function(){return[ROW[2]|COL[2]]},
+halfDiag:function(){return[maskWhere(function(c,r){return c>=r}),maskWhere(function(c,r){return c<=r}),maskWhere(function(c,r){return c+r<=4}),maskWhere(function(c,r){return c+r>=4})]},
+halfAny:function(){return RULES.halfDiag().concat([ROW[0]|ROW[1]|ROW[2],ROW[2]|ROW[3]|ROW[4],COL[0]|COL[1]|COL[2],COL[2]|COL[3]|COL[4]])},
+sq4:function(){var o=[];choose(SQ,4).forEach(function(g){for(var i=0;i<4;i++)for(var j=i+1;j<4;j++)if(!apart(g[i],g[j]))return;o.push(g[0]|g[1]|g[2]|g[3])});return uniq(o)},
+dsq:function(){var o=[];DG.forEach(function(d){choose(SQ,2).forEach(function(p){if(apart(p[0],p[1])&&apart(d,p[0])&&apart(d,p[1]))o.push(d|p[0]|p[1])})});return uniq(o)},
+full:function(){return[FULL]},
+z:function(){return[ROW[0]|ROW[4]|DG[1]]},
+o:function(){return[maskWhere(function(c,r){return c==0||c==4||r==0||r==4})]},
+tsq:function(){var T=[ROW[0]|COL[2],ROW[4]|COL[2],COL[0]|ROW[2],COL[4]|ROW[2]];return uniq(prod([T,SQ]))},
+dd2:function(){return uniq(prod([[DG[0]|DG[1]],unions(ROW.concat(COL),2)]))}
+};
+var GAMES=[["5 መስመር በተፈለገው",RULES.n12(5)],["3 የቆመ 3 አግዳሚ",RULES.cr(3,3,0)],["አራት የተለያየ 1ቋሚ፣ 1አግዳሚ፣ 1ዲያጎናል፣ 1እስኩየር",RULES.diff4],["8 መስመር በተፈለገው",RULES.n12(8)],["3 መስመር የቆመ / የተኛ",RULES.same(3)],["መስቀል በትልቁ",RULES.cross],["ግማሽ ቢንጎ በዲያጎናል ብቻ",RULES.halfDiag],["6 መስመር በተፈለገው",RULES.n12(6)],["አራት እስኩየር የማይገናኝ",RULES.sq4],["ሙሉ ዝግ",RULES.full],["3 የተለያየ 1 የቆመ 1 አግዳሚ 1 ዲያጎናል",RULES.cr(1,1,1)],["ግማሽ ቢንጎ በተፈለገው",RULES.halfAny],["Z በትልቁ",RULES.z],["ሁለት ዲያጎናል እና ሁለት መስመር",RULES.dd2],["T በቅልቁ በተፈለገው እና 1 እስኩየር",RULES.tsq],["5 መስመር በተፈለገው",RULES.n12(5)],["1 ዲያጎናል እና 2 እስኩየር የማይገናኛ",RULES.dsq],["4 አንዳይነት ወይ የቆመ ወይ አግዳሚ",RULES.same(4)],["7 መስመር በተፈለገው",RULES.n12(7)],["ሙሉ ዝግ",RULES.full],["2 የቆመ 2 አግዳሚ",RULES.cr(2,2,0)],["5 መስመር ፍሪን የማይነካ",RULES.nfree(5)],["O በትልቁ",RULES.o],["4 መስመር በተፈለገው",RULES.n12(4)],["2 የቆመ 2 አግዳሚ 2 ዲያጎናል",RULES.cr(2,2,2)],["3 መስመር በተፈለገው",RULES.n12(3)],["ሙሉ ዝግ",RULES.full]];
+var gCache={};
+function gAlts(i){if(!gCache[i])gCache[i]=GAMES[i][1]();return gCache[i]}
+function alts(){if(S.game>=0&&GAMES[S.game])return gAlts(S.game);var a=[];(S.pats||[]).forEach(function(p){a=a.concat(altsOne(p).map(toMask))});return a}
+function gnm(){var g=S.game>=0&&GAMES[S.game];$("own").hidden=!!g;$("game").value=String(g?S.game:-1);$("gname").textContent=g?"ጨዋታ "+(S.game+1)+"/"+GAMES.length+" · "+GAMES[S.game][0]:""}
+function altsOne(p){var a=[],i,c,r,d1=[],d2=[];
+function row(r){var x=[];for(var c=0;c<5;c++)x.push([c,r]);return x}
+function col(c){var x=[];for(var r=0;r<5;r++)x.push([c,r]);return x}
+for(i=0;i<5;i++){d1.push([i,i]);d2.push([i,4-i])}
+if(p=="line"||p=="row")for(i=0;i<5;i++)a.push(row(i));
+if(p=="line"||p=="col")for(i=0;i<5;i++)a.push(col(i));
+if(p=="line"||p=="diag"){a.push(d1);a.push(d2)}
+if(p=="corners")a.push([[0,0],[4,0],[0,4],[4,4]]);
+if(p=="x")a.push(d1.concat(d2));
+if(p=="plus")a.push(row(2).concat(col(2)));
+if(p=="full"){var f=[];for(c=0;c<5;c++)for(r=0;r<5;r++)f.push([c,r]);a.push(f)}
+if(p=="custom"){var u=[];for(r=0;r<5;r++)for(c=0;c<5;c++)if(S.custom[r*5+c])u.push([c,r]);if(u.length)a=a.concat(variants(u))}
+var fr=S.free||"any";if(fr!="any")a=a.filter(function(al){var t=al.some(function(q){return q[0]==2&&q[1]==2});return fr=="touch"?t:!t});
+return a}
+function variants(u){var res=[],seen={},all=[],shapes=[u];
+function add(cs){var k=cs.map(function(q){return q[0]*5+q[1]}).sort(function(a,b){return a-b}).join(",");if(!seen[k]){seen[k]=1;res.push(cs)}}
+if(S.mir)shapes.push(u.map(function(q){return[4-q[0],q[1]]}));
+shapes.forEach(function(s0){var t=s0;for(var i=0;i<(S.rot?4:1);i++){all.push(t);t=t.map(function(q){return[4-q[1],q[0]]})}});
+all.forEach(function(t){if(!S.shift){add(t);return}
+var xs=t.map(function(q){return q[0]}),ys=t.map(function(q){return q[1]}),x0=Math.min.apply(0,xs),x1=Math.max.apply(0,xs),y0=Math.min.apply(0,ys),y1=Math.max.apply(0,ys);
+for(var dx=-x0;dx<=4-x1;dx++)for(var dy=-y0;dy<=4-y1;dy++)add(t.map(function(q){return[q[0]+dx,q[1]+dy]}))});
+return res}
+function pinfo(){var n=alts().length;$("pinfo").textContent=n?"የሚታወቁ ቅርጾች ብዛት፦ "+n:"ከዚህ ምርጫ ጋር የሚሄድ ቅርጽ የለም — ቅርጹን ወይም የፍሪ ምርጫውን ይቀይሩ"}
+function mk(cd,c,r){return(c==2&&r==2)||has(cd.n[c][r])}
+function toMask(al){var m=0;al.forEach(function(q){m|=1<<(q[1]*5+q[0])});return m}
+function pop(x){var n=0;while(x){x&=x-1;n++}return n}
+function cardMask(cd){var m=0;for(var c=0;c<5;c++)for(var r=0;r<5;r++)if((c==2&&r==2)||has(cd.n[c][r]))m|=1<<(r*5+c);return m}
+function info(cd,A){if(!A.length)return{w:false,left:"—"};var m0=cardMask(cd),best=99,ba=0;for(var i=0;i<A.length;i++){var l=pop(A[i]&~m0);if(l<best){best=l;ba=A[i];if(!l)break}}return{w:best==0,left:best,alt:ba}}
+function winners(){var A=alts(),w={};S.cards.forEach(function(cd){if(info(cd,A).w)w[cd.id]=cd.name});return w}
+function drawBoard(){var h="",last=S.called[S.called.length-1];for(var c=0;c<5;c++){h+='<b class="bl">'+L[c]+"</b>";for(var i=1;i<=15;i++){var n=c*15+i;h+='<button class="bn'+(has(n)?" on":"")+(n==last?" lt":"")+'" data-n="'+n+'">'+n+"</button>"}}
+$("board").innerHTML=h;var l=S.called.length?S.called[S.called.length-1]:0;
+$("last").innerHTML=l?"<small>"+L[Math.floor((l-1)/15)]+"</small><span>"+l+"</span>":"<small>የተጠራ</small><span>—</span>"}
+function drawCards(){var A=alts(),w=winners(),ft=$("flt").value.trim().toLowerCase(),ow=$("onlyw").checked,h="",names=[];
+S.cards.forEach(function(cd){var inf=info(cd,A);if(inf.w)names.push(cd.name);
+if(ft&&String(cd.name).toLowerCase().indexOf(ft)<0)return;if(ow&&!inf.w)return;
+h+='<div class="card'+(inf.w?" win":"")+'"><div class="ct"><b>'+esc(cd.name)+"</b><span>"+(inf.w?"🏆 ቢንጎ":"ቀሪ "+inf.left)+'</span><button class="x" data-x="'+cd.id+'">✕</button></div><div class="cg">';
+L.forEach(function(x){h+="<i>"+x+"</i>"});
+for(var r=0;r<5;r++)for(var c=0;c<5;c++){var m=mk(cd,c,r),wc=inf.w&&(inf.alt>>(r*5+c)&1);h+='<u class="'+(m?"m":"")+(wc?" wc":"")+'">'+((c==2&&r==2)?"★":cd.n[c][r])+"</u>"}
+h+="</div></div>"});
+$("cards").innerHTML=h||'<div class="msg">ምንም ካርቴላ የለም። "ካርቴላ ጨምር" ይጠቀሙ።</div>';
+$("cards").style.setProperty("--cw",S.size+"px");
+var wb=$("wb");if(names.length){wb.className="on";wb.textContent="🏆 ቢንጎ! አሸናፊ ካርቴላ፦ "+names.join("፣ ")}else wb.className="";
+return w}
+function render(silent){drawBoard();var w=drawCards();pinfo();gnm();
+if(!silent){var nw=Object.keys(w).filter(function(k){return!prevWin[k]});if(nw.length){beep();try{if(navigator.vibrate)navigator.vibrate([200,100,200])}catch(e){}setTimeout(function(){sayq("Bingo! Card "+nw.map(function(k){return w[k]}).join(", "))},300)}}
+prevWin=w;save()}
+function call(n){if(!(n>=1&&n<=75))return;var i=S.called.indexOf(n);
+if(i>-1){S.called.splice(i,1);render(true);return}
+S.called.push(n);say(L[Math.floor((n-1)/15)]+", "+n);render(false)}
+function rndCard(){var n=[];for(var c=0;c<5;c++){var p=[];for(var i=1;i<=15;i++)p.push(c*15+i);p.sort(function(){return Math.random()-.5});n.push(p.slice(0,5))}n[2][2]=0;return n}
+function addCard(n,name){S.cards.push({id:Date.now()+"_"+Math.random().toString(36).slice(2,6),name:name||String(S.next++),n:n})}
+function parseCard(t){var v=(t.match(/\d+/g)||[]).map(Number);if(v.length==24)v.splice(12,0,0);if(v.length!=25)return null;
+function ok(n){for(var c=0;c<5;c++)for(var r=0;r<5;r++){if(c==2&&r==2)continue;var x=n[c][r];if(x<c*15+1||x>c*15+15)return false}return true}
+var byRow=[[],[],[],[],[]],byCol=[[],[],[],[],[]];
+for(var i=0;i<25;i++){byRow[i%5].push(v[i]);byCol[Math.floor(i/5)].push(v[i])}
+if(ok(byCol)){byCol[2][2]=0;return byCol}if(ok(byRow)){byRow[2][2]=0;return byRow}return null}
+
+/* --- ከ AfroBingoHouse.pdf የተካተቱ ናሙና ካርቴላዎች (212–215) --- */
+var EXTRA_CARDS = {
+  "212": [[6,4,9,14,8],[30,21,22,23,26],[43,32,0,42,45],[54,55,52,56,53],[73,75,64,72,70]],
+  "213": [[8,3,11,10,12],[28,29,30,20,21],[39,44,0,43,45],[60,54,53,58,56],[64,63,65,61,69]],
+  "214": [[15,7,2,9,8],[20,25,29,22,16],[34,42,0,36,33],[50,47,56,57,60],[75,70,66,64,62]],
+  "215": [[8,15,2,1,7],[18,26,17,25,28],[41,44,0,35,45],[54,47,48,52,51],[68,69,70,66,75]]
+};
+
+/* --- ብልህ እና ፈጣን AI ትእዛዝ ተቀባይ --- */
+function runAI(raw) {
+  var q = (raw || "").trim().toLowerCase();
+  var res = $("ai-res");
+  if (!q) { res.textContent = "🤖 እባክዎ ትእዛዝ ይጻፉ (ምሳሌ፦ 'ጥራ 15' ወይም 'አሸናፊ አሳይ')።"; return; }
+
+  // 1. ቁጥር ጥራ (Call Number)
+  var mCall = q.match(/^(ጥራ|call|b|i|n|g|o)?\s*(\d{1,2})$/);
+  if (mCall || (q.indexOf("ጥራ") > -1 && q.match(/\d+/))) {
+    var num = parseInt((q.match(/\d+/) || [0])[0]);
+    if (num >= 1 && num <= 75) {
+      call(num);
+      res.textContent = "🤖 ተፈጽሟል፦ " + L[Math.floor((num-1)/15)] + " " + num + " ተጠርቷል።";
+      return;
+    }
+  }
+  // 2. አሸናፊ አሳይ / ሁሉንም አሳይ
+  if (q.indexOf("አሸናፊ") > -1 || q.indexOf("winner") > -1 || q.indexOf("win") > -1) {
+    $("onlyw").checked = true; drawCards();
+    res.textContent = "🤖 አሸናፊ ካርቴላዎች ብቻ እየታዩ ነው።";
+    return;
+  }
+  if (q.indexOf("ሁሉንም አሳይ") > -1 || q.indexOf("show all") > -1) {
+    $("onlyw").checked = false; $("flt").value = ""; drawCards();
+    res.textContent = "🤖 ሁሉም ካርቴላዎች እየታዩ ነው።";
+    return;
+  }
+  // 3. ካርቴላ ጨምር
+  if (q.indexOf("ካርቴላ") > -1 && q.match(/\d+/)) {
+    var ids = parseIds(q);
+    if (ids.length) {
+      addIds(ids);
+      res.textContent = "🤖 " + ids.length + " ካርቴላ(ዎች) ለመጨመር ትእዛዝ ተፈጽሟል።";
+      return;
+    }
+  }
+  // 4. ሰርዝ / አዲስ ጨዋታ / ቀጣይ
+  if (q.indexOf("ሰርዝ") > -1 || q.indexOf("undo") > -1) {
+    S.called.pop(); render(true);
+    res.textContent = "🤖 የመጨረሻው የተጠራ ቁጥር ተሰርዟል።";
+    return;
+  }
+  if (q.indexOf("አዲስ ጨዋታ") > -1 || q.indexOf("reset") > -1) {
+    S.called = []; render(true);
+    res.textContent = "🤖 አዲስ ጨዋታ ተጀምሯል።";
+    return;
+  }
+  if (q.indexOf("ቀጣይ") > -1 || q.indexOf("next") > -1) {
+    S.called = []; prevWin = {}; S.game = Math.min(GAMES.length-1, S.game+1); render(true);
+    res.textContent = "🤖 ወደ ቀጣይ ጨዋታ (" + (S.game+1) + ") ተሸጋግረዋል።";
+    return;
+  }
+  // 5. ድምፅ
+  if (q.indexOf("ድምፅ አጥፋ") > -1 || q.indexOf("mute") > -1) {
+    S.sound = false; $("snd").textContent = "🔇 ድምፅ የለም"; save();
+    res.textContent = "🤖 ድምፅ ጠፍቷል።";
+    return;
+  }
+  if (q.indexOf("ድምፅ ክፈት") > -1 || q.indexOf("unmute") > -1) {
+    S.sound = true; $("snd").textContent = "🔊 ድምፅ"; save();
+    res.textContent = "🤖 ድምፅ ተከፍቷል።";
+    return;
+  }
+  // 6. መጠን
+  if (q.indexOf("መጠን") > -1 && q.match(/\d+/)) {
+    var sz = Math.min(400, Math.max(80, parseInt(q.match(/\d+/)[0])));
+    S.size = sz; $("size").value = sz; $("cards").style.setProperty("--cw", sz+"px"); save();
+    res.textContent = "🤖 የካርቴላ መጠን ወደ " + sz + " ተስተካክሏል።";
+    return;
+  }
+  res.textContent = "🤖 ትእዛዝ አልተረዳሁም። ምሳሌ፦ 'ጥራ 25'፣ 'አሸናፊ አሳይ'፣ 'ካርቴላ 212-215 ጨምር'፣ 'አዲስ ጨዋታ'።";
+}
+
+$("ai-go").onclick = function(){ runAI($("ai-in").value); $("ai-in").value=""; };
+$("ai-in").onkeydown = function(e){ if(e.key==="Enter") $("ai-go").click(); };
+
+$("board").onclick=function(e){var n=e.target.getAttribute&&e.target.getAttribute("data-n");if(n)call(+n)};
+$("addn").onclick=function(){var v=parseInt($("num").value);$("num").value="";if(v>=1&&v<=75)call(v);$("num").focus()};
+$("num").onkeydown=function(e){if(e.key==="Enter")$("addn").click()};
+$("undo").onclick=function(){S.called.pop();render(true)};
+$("newg").onclick=function(){if(S.called.length&&!confirm("አዲስ ጨዋታ ይጀመር? የተጠሩ ቁጥሮች ይጠፋሉ።"))return;S.called=[];render(true)};
+$("snd").onclick=function(){S.sound=!S.sound;$("snd").textContent=S.sound?"🔊 ድምፅ":"🔇 ድምፅ የለም";save()};
+var PATS=[["line","ማንኛውም መስመር"],["row","ረድፍ"],["col","ዓምድ"],["diag","ሰያፍ"],["corners","አራቱ ማዕዘን"],["x","X ቅርጽ"],["plus","+ ቅርጽ"],["full","ሙሉ ካርቴላ"],["custom","የራሴ ቅርጽ"]];
+function drawPats(){var h="";PATS.forEach(function(p){h+='<label class="pc"><input type="checkbox" value="'+p[0]+'"'+(S.pats.indexOf(p[0])>-1?" checked":"")+"> "+p[1]+"</label>"});$("pats").innerHTML=h;$("cust").hidden=S.pats.indexOf("custom")<0}
+$("pats").onchange=function(){var v=[];[].forEach.call($("pats").querySelectorAll("input"),function(i){if(i.checked)v.push(i.value)});S.pats=v;$("cust").hidden=v.indexOf("custom")<0;render(false)};
+$("tgl").onclick=function(){var b=$("board");b.hidden=!b.hidden;this.textContent=b.hidden?"▼ ሰሌዳ":"▲ ሰሌዳ"};
+$("free").onchange=function(){S.free=this.value;render(false)};
+$("orot").onchange=function(){S.rot=this.checked;render(false)};
+$("omir").onchange=function(){S.mir=this.checked;render(false)};
+$("osh").onchange=function(){S.shift=this.checked;render(false)};
+(function(){var h='<option value="-1">የራሴ ምርጫ (ቅርጾችን ራስዎ ይምረጡ)</option>';GAMES.forEach(function(g,i){h+='<option value="'+i+'">'+(i+1)+". "+g[0]+"</option>"});$("game").innerHTML=h})();
+$("game").onchange=function(){S.game=+this.value;render(false)};
+$("gprev").onclick=function(){S.game=Math.max(0,S.game-1);render(false)};
+$("gnext").onclick=function(){if(S.called.length&&!confirm("ወደ ቀጣይ ጨዋታ ይሂድ? የተጠሩ ቁጥሮች ይጠፋሉ።"))return;S.called=[];prevWin={};S.game=Math.min(GAMES.length-1,S.game+1);render(true)};
+$("size").oninput=function(){S.size=+this.value;$("cards").style.setProperty("--cw",S.size+"px");save()};
+$("flt").oninput=drawCards;$("onlyw").onchange=drawCards;
+$("addr").onclick=function(){var k=Math.min(500,Math.max(1,parseInt($("rc").value)||1));for(var i=0;i<k;i++)addCard(rndCard());render(false)};
+$("addc").onclick=function(){var c=parseCard($("ctext").value);if(!c){$("msg").textContent="ቁጥሮቹ ትክክል አይደሉም፦ 24 ወይም 25 ቁጥሮች መሆን አለባቸው፤ B 1–15፣ I 16–30፣ N 31–45፣ G 46–60፣ O 61–75።";return}
+addCard(c,$("cname").value.trim());$("ctext").value="";$("cname").value="";$("msg").textContent="ተጨምሯል ✓";render(false)};
+var MAXC=250;
+function pad(i){return("00"+i).slice(-3)}
+function parseIds(t){var o=[],m=t.match(/\d+(\s*[-–]\s*\d+)?/g)||[];m.forEach(function(x){var p=x.split(/[-–]/).map(Number),a=p[0],b=p.length>1?p[1]:p[0];if(a>b){var z=a;a=b;b=z}for(var i=a;i<=b;i++)if(i>=1&&i<=600&&o.indexOf(i)<0)o.push(i)});return o}
+function addIds(ids){var have={},k=0;S.cards.forEach(function(c){have[c.name]=1});
+ids.forEach(function(i){var nm=pad(i);if(have[nm])return;
+  if(EXTRA_CARDS[String(i)]){addCard(EXTRA_CARDS[String(i)],nm);k++;}
+  else {addCard(rndCard(),nm);k++;}
+});$("lmsg").textContent=ids.length?k+" ካርቴላ ተጨምሯል":"ቁጥር ያስገቡ (ለምሳሌ 212-215)";render(false)}
+$("addl").onclick=function(){addIds(parseIds($("lids").value));$("lids").value=""};
+$("alll").onclick=function(){if(!confirm("ሁሉንም 250 ካርቴላ ይጨመሩ?"))return;var a=[];for(var i=1;i<=MAXC;i++)a.push(i);addIds(a)};
+$("clrc").onclick=function(){if(S.cards.length&&!confirm("ሁሉም ካርቴላዎች ይጥፉ?"))return;S.cards=[];render(true)};
+$("cards").onclick=function(e){var id=e.target.getAttribute&&e.target.getAttribute("data-x");if(!id)return;S.cards=S.cards.filter(function(c){return c.id!=id});render(true)};
+(function(){var h="";for(var i=0;i<25;i++)h+='<button data-i="'+i+'" class="'+(S.custom[i]?"on":"")+'"></button>';$("cgrid").innerHTML=h;
+$("cgrid").onclick=function(e){var i=e.target.getAttribute("data-i");if(i===null)return;S.custom[i]=!S.custom[i];e.target.className=S.custom[i]?"on":"";render(false)}})();
+drawPats();$("free").value=S.free||"any";$("orot").checked=!!S.rot;$("omir").checked=!!S.mir;$("osh").checked=!!S.shift;$("size").value=S.size;$("snd").textContent=S.sound?"🔊 ድምፅ":"🔇 ድምፅ የለም";
+render(true);
+</script>
+</body>
+</html>
